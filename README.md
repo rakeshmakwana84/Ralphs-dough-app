@@ -2,7 +2,7 @@
 
 A mobile-first, offline-ready web app for Ralph's poolish + sourdough pizza dough.
 
-**Live app:** https://rakeshmakwana84.github.io/ralphs-dough-app/
+**Live app:** https://rakeshmakwana84.github.io/Ralphs-dough-app/
 
 - Scales the recipe by number of balls and ball weight (with a 1.25% bowl-loss buffer)
 - Ingredient swaps (sweetener, yeast type, flour blend) and hand / spiral-mixer methods
