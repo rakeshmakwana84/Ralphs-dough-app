@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ralph’s — Dough Calculator</title>
+<meta name="theme-color" content="#fff4dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ralph’s Dough">
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="touchIcon">
+<link rel="icon" id="favIcon">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#fff4dc; --cream-deep:#f0dfc0; --paper:#fffdf7; --ink:#151515; --muted:#4b4b4b;
+  --pink:#ff4fa3; --pink-soft:#ffcedf; --blue:#3778ff; --acid:#b8f23b;
+  --display:"Arial Black",Impact,"Segoe UI Black",sans-serif;
+  --body:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overflow-x:hidden}
+body{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+body.has-install-banner{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;min-height:70px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cream);border-bottom:3px solid var(--ink)}
+.wordmark{display:inline-flex;gap:9px;align-items:center;font-family:var(--display);font-size:19px;letter-spacing:-1px;min-width:0}
+.wordmark small{display:block;margin-top:3px;font:800 8px var(--body);letter-spacing:.6px}
+.brand-mark{flex:none;width:36px;height:36px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:11px;
+  background:var(--pink);font:italic 900 19px Georgia,serif;box-shadow:3px 3px 0 var(--ink);transform:rotate(-7deg)}
+.wake{flex:none;min-height:42px;padding:8px 11px;display:flex;align-items:center;gap:7px;border:2px solid var(--ink);border-radius:0;
+  background:var(--paper);box-shadow:4px 4px 0 var(--ink);font-size:11px;font-weight:900;transition:transform .16s,box-shadow .16s}
+.wake:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.wake.on{background:var(--acid)}
+.wake .dot{width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;background:var(--cream-deep)}
+.wake.on .dot{background:var(--pink)}
+
+/* Hero */
+.mast{position:relative;padding:40px 18px 46px;border-bottom:3px solid var(--ink);overflow:hidden;
+  background-color:var(--cream);background-image:radial-gradient(rgba(55,120,255,.23) .8px,transparent .8px);background-size:20px 20px}
+.mast-inner{max-width:640px;margin:0 auto;position:relative}
+.eyebrow,.tag,.subhead span:first-child{font-family:var(--display);font-size:10px;letter-spacing:1.2px;color:var(--ink)}
+.eyebrow{width:fit-content;margin:0 0 18px;padding:8px 10px;display:flex;align-items:center;gap:7px;border:2px solid var(--ink);background:var(--acid);transform:rotate(-2deg)}
+.eyebrow-dot{width:9px;height:9px;border:2px solid var(--ink);border-radius:50%;background:var(--pink)}
+.mast h1{margin:0 0 14px;font:900 clamp(50px,13.5vw,84px)/.91 var(--display);letter-spacing:-2.7px}
+.mast h1 em{color:var(--pink);font-style:normal;text-shadow:3px 3px 0 var(--ink)}
+.mast .sub{max-width:440px;margin:0;font-size:15px;font-weight:600;line-height:1.6}
+.stamp{position:absolute;right:-4px;top:-8px;width:82px;height:82px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  border:3px solid var(--ink);border-radius:50%;background:var(--acid);text-align:center;font-size:8px;font-weight:900;line-height:1.25;letter-spacing:.7px;
+  box-shadow:3px 3px 0 var(--ink);transform:rotate(9deg)}
+.stamp b{color:var(--pink);font-size:20px;-webkit-text-stroke:1px var(--ink)}
+
+main{max-width:640px;margin:0 auto;padding:12px 16px 0}
+.card{margin:26px 0;padding:18px 16px 20px;border:3px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--ink)}
+.card.blue{box-shadow:7px 7px 0 var(--blue)}
+.card.pink{box-shadow:7px 7px 0 var(--pink)}
+.card h2{margin:0 0 14px;display:flex;align-items:center;gap:8px;font:900 26px/1.05 var(--display);letter-spacing:-1px}
+.tag{margin-left:auto;padding:6px 8px;border:2px solid var(--ink);background:var(--acid);font-size:8px;letter-spacing:.8px;white-space:nowrap;transform:rotate(2deg)}
+.label{margin:18px 0 8px;font-size:12px;font-weight:900;letter-spacing:.3px}
+.label:first-of-type{margin-top:0}
+
+/* Stepper */
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{flex:none;width:58px;height:58px;padding:0;border:3px solid var(--ink);border-radius:50%;background:var(--pink);
+  font-size:30px;font-weight:900;line-height:1;box-shadow:3px 3px 0 var(--ink)}
+.stepper button#ballsPlus{background:var(--acid)}
+.stepper button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.stepper input{flex:1;min-width:0;height:62px;text-align:center;border:3px solid var(--ink);border-radius:0;background:var(--cream);
+  font:900 32px var(--display);font-variant-numeric:tabular-nums}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.chip{min-height:52px;border:3px solid var(--ink);border-radius:0;background:var(--cream);font:900 16px var(--display);box-shadow:3px 3px 0 var(--ink)}
+.chip.on{background:var(--pink)}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.custom{display:flex;gap:10px;align-items:center;margin-top:12px}
+.custom input{flex:1;min-width:0;min-height:50px;padding:0 12px;border:2px solid var(--ink);border-radius:0;background:var(--paper);font:900 20px var(--display)}
+.custom span{font-size:12px;font-weight:900}
+
+/* Toggle */
+.toggle{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px;border:2px dashed var(--ink);background:var(--cream);text-align:left}
+.toggle .sw{flex:none;width:58px;height:32px;position:relative;border:3px solid var(--ink);background:var(--cream-deep);transition:.2s}
+.toggle .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border:2px solid var(--ink);background:var(--paper);transition:.2s}
+.toggle.on .sw{background:var(--acid)}
+.toggle.on .sw:after{left:29px;background:var(--pink)}
+.toggle b{display:block;font-size:14px;font-weight:900}
+.toggle small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+
+/* Segmented */
+.seg{display:grid;gap:9px}
+.seg.c2{grid-template-columns:1fr 1fr}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg.c4{grid-template-columns:1fr 1fr}
+.seg button{min-height:56px;padding:7px 6px;border:3px solid var(--ink);border-radius:0;background:var(--cream);font-size:13px;font-weight:900;line-height:1.2;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.seg button small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--blue)}
+.seg button.on small{color:var(--acid)}
+.seg button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* Summary tiles */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{padding:11px 6px;display:grid;gap:3px;border:3px solid var(--ink);text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.stat:nth-child(1){background:var(--blue)}
+.stat:nth-child(2){background:var(--pink);transform:rotate(-1.5deg)}
+.stat:nth-child(3){background:var(--acid)}
+.stat b{font:900 20px var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:9px;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
+
+/* Ingredients */
+.subhead{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px}
+.subhead span:first-child{padding:6px 9px;border:2px solid var(--ink);background:var(--pink);font-size:9px;transform:rotate(-2deg)}
+.subhead span:last-child{font-size:11px;font-weight:900;color:var(--muted)}
+.ing{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 2px;background:none;border:0;border-top:2px dashed var(--ink);text-align:left}
+.subhead + .ing{border-top:0}
+.box{flex:none;width:30px;height:30px;display:grid;place-items:center;border:3px solid var(--ink);background:var(--paper);font-weight:900;font-size:17px}
+.ing .nm{flex:1;min-width:0;font-weight:800;font-size:15px}
+.ing .nm small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.ing .g{font:900 26px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.5px}
+.ing .g u{text-decoration:none;font-size:14px;margin-left:1px;color:var(--muted)}
+.ing.done .box{background:var(--acid);box-shadow:2px 2px 0 var(--ink)}
+.ing.done .nm,.ing.done .g{text-decoration:line-through;text-decoration-thickness:3px;opacity:.45}
+.note{margin-top:12px;padding:10px 12px;border:2px solid var(--ink);background:var(--cream);font-size:13px;font-weight:600;line-height:1.5}
+.note.warn{background:var(--pink-soft)}
+.note.total{background:var(--ink);color:var(--paper)}
+.note.total b{color:var(--acid)}
+
+/* Temp */
+.temp button.on[data-v=cool]{background:var(--blue);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.temp button.on[data-v=ideal]{background:var(--acid);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.temp button.on[data-v=warm]{background:var(--pink);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.temp button.on small{color:var(--ink)}
+.alert{margin-top:16px;padding:13px;border:3px solid var(--ink);font-size:14px;font-weight:800;line-height:1.5;box-shadow:4px 4px 0 var(--ink)}
+.alert.cool{background:#d7e4ff}
+.alert.ideal{background:#eef9d8}
+.alert.warm{background:var(--pink-soft);box-shadow:4px 4px 0 var(--pink)}
+
+/* Steps */
+.step{display:flex;gap:12px;padding:15px 0;border-top:2px dashed var(--ink);cursor:pointer}
+.step:first-child{border-top:0;padding-top:4px}
+.num{flex:none;width:36px;height:36px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--paper);
+  font:900 15px var(--display);box-shadow:2px 2px 0 var(--ink)}
+.step.done .num{background:var(--acid)}
+.step .bd{flex:1;min-width:0}
+.step .tt{font:900 17px/1.2 var(--display);letter-spacing:-.3px}
+.step .tx{margin-top:5px;font-size:15px;font-weight:600;line-height:1.55}
+.step.done .tt,.step.done .tx{text-decoration:line-through;opacity:.45}
+.step.skip .num{border-style:dashed;background:var(--pink-soft)}
+.step b.w{padding:0 4px;background:var(--acid);border:1.5px solid var(--ink);white-space:nowrap;font-weight:900}
+.timer{margin-top:12px;display:flex;gap:9px;align-items:center}
+.timer .go{flex:1;min-height:52px;padding:0 14px;border:3px solid var(--ink);border-radius:0;background:var(--pink);
+  font:900 15px var(--display);font-variant-numeric:tabular-nums;box-shadow:4px 4px 0 var(--ink)}
+.timer .go.run{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--blue);font-size:20px}
+.timer .go.fin{background:var(--acid);animation:pulse 1s infinite}
+.timer .x{min-height:52px;width:68px;border:3px solid var(--ink);border-radius:0;background:var(--paper);font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+@keyframes pulse{50%{transform:rotate(-1.5deg) scale(1.02)}}
+
+.row{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;min-height:48px;border:3px solid var(--ink);border-radius:0;background:var(--paper);font-size:13px;font-weight:900;box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);background:var(--acid)}
+
+/* Install banner (matches ordering app) */
+.install{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
+  padding:12px 44px 12px 12px;display:none;align-items:center;gap:12px;border:3px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--pink)}
+.install.show{display:flex}
+.install p{margin:0;flex:1;font-size:13px;font-weight:700;line-height:1.45}
+.install #installHow{flex:none;min-height:40px;padding:0 14px;border:3px solid var(--ink);background:var(--ink);color:var(--paper);font-size:12px;font-weight:900;box-shadow:3px 3px 0 var(--blue)}
+.install .close{position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;font-size:24px;line-height:1}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:50;padding:20px;display:none;place-items:center;background:rgba(21,21,21,.78)}
+.modal.show{display:grid}
+.sheet{width:min(100%,420px);max-height:calc(100vh - 40px);overflow-y:auto;padding:30px 24px;border:3px solid var(--ink);background:var(--cream);box-shadow:9px 9px 0 var(--pink)}
+.sheet h3{margin:0 0 8px;font:900 32px/1.05 var(--display);letter-spacing:-1px}
+.sheet h3 em{color:var(--pink);font-style:normal;text-shadow:2px 2px 0 var(--ink)}
+.sheet h4{margin:18px 0 6px;font:900 14px var(--display)}
+.sheet ol{margin:0;padding-left:22px;font-size:14px;font-weight:600}
+.sheet li{margin:4px 0}
+.primary{width:100%;min-height:52px;margin-top:16px;border:3px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);
+  font-size:14px;font-weight:900;box-shadow:5px 5px 0 var(--blue)}
+#nativeInstall{background:var(--pink);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+
+/* Promise strip + footer */
+.promise-strip{margin-top:34px;min-height:64px;padding:16px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px 14px;
+  border-block:3px solid var(--ink);background:var(--blue);font-family:var(--display);font-size:9px;letter-spacing:.9px;text-align:center}
+.promise-flower{color:var(--pink);font-size:17px;-webkit-text-stroke:1px var(--ink)}
+.foot{padding:20px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--cream);font-size:11px}
+.foot .wordmark{font-size:17px}
+.foot .brand-mark{width:32px;height:32px;font-size:17px;box-shadow:3px 3px 0 var(--acid);color:var(--ink)}
+.foot .wordmark small{color:var(--acid);font-size:7px}
+body{padding-bottom:0}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;max-width:90vw;padding:12px 16px;transform:translateX(-50%) rotate(-1deg);
+  border:3px solid var(--ink);background:var(--acid);box-shadow:4px 4px 0 var(--ink);font-size:14px;font-weight:900;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* Bake */
+.readout{margin:6px 0 14px;padding:16px;border:3px solid var(--ink);background:var(--ink);color:var(--paper);box-shadow:5px 5px 0 var(--pink);text-align:center}
+.readout span{display:inline-block;padding:4px 8px;background:var(--acid);color:var(--ink);font:900 9px var(--display);letter-spacing:1px;transform:rotate(-2deg)}
+.readout b{display:block;margin-top:8px;font:900 22px/1.15 var(--display)}
+.readout .big{margin:6px 0 2px;font:900 54px/1 var(--display);color:var(--acid);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.readout small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.readout.done{background:var(--acid);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.readout.done span{background:var(--pink)}
+.stages{margin:0;padding:0;list-style:none}
+.stages li{display:flex;gap:12px;padding:11px 0;border-top:2px dashed var(--ink)}
+.stages li:first-child{border-top:0}
+.stages .rng{flex:none;width:62px;padding:4px 0;border:2px solid var(--ink);background:var(--cream);text-align:center;font:900 11px var(--display);height:fit-content}
+.stages .st{font-weight:900;font-size:15px}
+.stages .sx{font-size:13px;font-weight:600;color:var(--muted)}
+.stages li.cur .rng{background:var(--pink);box-shadow:2px 2px 0 var(--ink)}
+.stages li.past{opacity:.4}
+.stages li.past .st{text-decoration:line-through}
+.bake-btns{display:flex;gap:9px;margin-top:14px}
+.bake-btns .go{flex:1;min-height:56px;border:3px solid var(--ink);border-radius:0;background:var(--pink);font:900 16px var(--display);box-shadow:4px 4px 0 var(--ink)}
+.bake-btns .go.alt{background:var(--acid)}
+.bake-btns .x{min-height:56px;padding:0 16px;border:3px solid var(--ink);border-radius:0;background:var(--paper);font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 8px}
+.counter .label{margin:0}
+.counter div{display:flex;gap:6px;align-items:center;font:900 14px var(--display)}
+.counter button{width:34px;height:34px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--pink);font-size:18px;font-weight:900;box-shadow:2px 2px 0 var(--ink)}
+.counter button+span+button{background:var(--acid)}
+
+/* Units, fields, planner, log */
+.topbar .wordmark{margin-right:auto}
+.unit{flex:none;min-height:42px;min-width:48px;border:2px solid var(--ink);border-radius:0;background:var(--blue);font:900 14px var(--display);box-shadow:4px 4px 0 var(--ink)}
+.unit:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.field{display:block;width:100%;min-height:54px;padding:0 12px;border:2px solid var(--ink);border-radius:0;background:var(--paper);font:900 17px var(--display);-webkit-appearance:none;appearance:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fld{display:block;margin-top:12px}
+.fld>span{display:block;margin-bottom:6px;font-size:12px;font-weight:900}
+.fld>span small{font-weight:700;color:var(--muted)}
+.fld input,.fld textarea{width:100%;min-height:50px;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:var(--paper);font:900 20px var(--display)}
+.fld textarea{min-height:86px;font:600 15px/1.45 var(--body);resize:vertical}
+.hint{margin:-6px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.readout.water{margin-top:16px;box-shadow:5px 5px 0 var(--blue)}
+.plan{margin-top:18px}
+.plan .rng{width:96px;padding:5px 3px;font-size:10px;line-height:1.3}
+.plan li.past{opacity:.4}
+.plan li.hl .rng{background:var(--acid);box-shadow:2px 2px 0 var(--ink)}
+.note .btn{display:block;width:100%;margin-top:10px}
+.stars{display:flex;gap:8px}
+.stars button{flex:1;min-height:52px;padding:0;border:3px solid var(--ink);border-radius:0;background:var(--cream);font-size:24px;line-height:1;box-shadow:3px 3px 0 var(--ink)}
+.stars button.on{background:var(--acid)}
+.btn.solid{background:var(--pink)}
+.log-empty{margin:16px 0 0;font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+.log-item{margin-top:16px;padding:13px;border:3px solid var(--ink);background:var(--cream);box-shadow:4px 4px 0 var(--blue)}
+.log-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:900 15px var(--display)}
+.log-stars{color:var(--pink);letter-spacing:2px;-webkit-text-stroke:.6px var(--ink);font-size:17px}
+.log-item .sx{margin-top:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.log-item p{margin:8px 0 0;font-size:14px;font-weight:600;white-space:pre-wrap}
+.log-btns{display:flex;gap:8px;margin-top:10px}
+.log-btns button{flex:1;min-height:42px;border:2px solid var(--ink);border-radius:0;background:var(--paper);font-size:12px;font-weight:900}
+.log-btns button.armed{background:var(--pink)}
+
+@media (max-width:380px){
+  .wordmark small{display:none}
+  .wake{font-size:10px;padding:8px 9px}
+  .unit{min-width:42px}
+  .ing .g{font-size:22px}
+  .seg button{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="wordmark"><span class="brand-mark" aria-hidden="true">R</span><span>Ralph's<small>DOUGH CALCULATOR</small></span></span>
+  <button class="unit" id="unitBtn" aria-label="Switch temperature units">°F</button>
+  <button class="wake" id="wakeBtn" aria-pressed="false"><span class="dot"></span><span id="wakeTxt">Screen Awake: Off</span></button>
+</header>
+
+<div class="install" id="installBanner">
+  <p><b>Keep it in the kitchen.</b> Add the calculator to your home screen to use it offline.</p>
+  <button id="installHow">How? ↗</button>
+  <button class="close" id="installClose" aria-label="Dismiss">×</button>
+</div>
+
+<section class="mast">
+  <div class="mast-inner">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> POOLISH + SOURDOUGH</p>
+    <h1>Weigh. Mix.<br><em>Rest.</em></h1>
+    <p class="sub">Our three-flour dough, scaled to the gram. Tap each ingredient as it goes in the bowl and each step as you finish it.</p>
+    <div class="stamp" aria-hidden="true"><span>GOOD<br>THINGS<br>TAKE<br>DOUGH</span></div>
+  </div>
+</section>
+
+<main>
+  <!-- Batch -->
+  <section class="card">
+    <h2>Your batch.</h2>
+    <div class="label">Number of dough balls</div>
+    <div class="stepper">
+      <button id="ballsMinus" aria-label="Fewer balls">−</button>
+      <input id="balls" type="number" inputmode="numeric" min="1" max="100" value="6">
+      <button id="ballsPlus" aria-label="More balls">+</button>
+    </div>
+
+    <div class="label">Dough ball weight</div>
+    <div class="chips" id="weightChips">
+      <button class="chip" data-w="250">250g</button>
+      <button class="chip" data-w="260">260g</button>
+      <button class="chip" data-w="270">270g</button>
+      <button class="chip" data-w="280">280g</button>
+    </div>
+    <div class="custom">
+      <input id="weight" type="number" inputmode="decimal" min="50" max="2000" value="270" aria-label="Custom ball weight">
+      <span>g / ball</span>
+    </div>
+
+    <button class="toggle" id="bufferToggle" aria-pressed="true">
+      <span class="sw"></span>
+      <span><b>Bowl Loss Buffer (+1.25%)</b><small>Extra dough so you don’t come up short after mixing</small></span>
+    </button>
+
+    <div class="label" style="margin-top:16px">Totals</div>
+    <div class="summary">
+      <div class="stat"><b id="sNet">—</b><span>Net dough</span></div>
+      <div class="stat"><b id="sGross">—</b><span>Mix total</span></div>
+      <div class="stat"><b id="sHyd">—</b><span>Hydration</span></div>
+    </div>
+  </section>
+
+  <!-- Options -->
+  <section class="card blue">
+    <h2>Swaps.</h2>
+    <div class="label">Browning agent / sweetener</div>
+    <div class="seg c4" data-key="sweet">
+      <button data-v="malt">Barley Malt<small>Default</small></button>
+      <button data-v="maple">Maple Syrup<small>1:1 swap</small></button>
+      <button data-v="diastatic">Diastatic Malt<small>0.5% of flour</small></button>
+      <button data-v="none">None<small>0 g</small></button>
+    </div>
+    <div class="label">Poolish yeast</div>
+    <div class="seg c3" data-key="yeast">
+      <button data-v="ady">Active Dry<small>Default</small></button>
+      <button data-v="idy">Instant<small>75%</small></button>
+      <button data-v="fresh">Fresh<small>300%</small></button>
+    </div>
+    <div class="label">Final dough flour</div>
+    <div class="seg c2" data-key="blend">
+      <button data-v="house">House Blend<small>~78% 00 / 22% WW</small></button>
+      <button data-v="00">100% Type 00<small>No wholemeal</small></button>
+    </div>
+    <div class="label">Mixing method</div>
+    <div class="seg c2" data-key="mixer">
+      <button data-v="hand">By hand<small>Knead on the bench</small></button>
+      <button data-v="spiral">Spiral mixer<small>Timed speeds</small></button>
+    </div>
+  </section>
+
+  <!-- Planner -->
+  <section class="card pink">
+    <h2>Plan it. <span class="tag">WORK BACKWARDS</span></h2>
+    <div class="label">When’s the first pizza going in?</div>
+    <input type="datetime-local" id="planEat" class="field" aria-label="First pizza time">
+    <div class="label">Poolish time</div>
+    <div class="seg c3" data-key="planPool">
+      <button data-v="12">12 h</button><button data-v="14">14 h<small>default</small></button><button data-v="16">16 h</button>
+    </div>
+    <div class="label">Cold ferment</div>
+    <div class="seg c3" data-key="planCold">
+      <button data-v="24">24 h</button><button data-v="48">48 h<small>sweet spot</small></button><button data-v="72">72 h</button>
+    </div>
+    <div id="planOut"></div>
+    <div class="row"><button class="btn solid" id="planIcs">📅 Add reminders to my calendar</button></div>
+  </section>
+
+  <!-- Ingredients -->
+  <section class="card">
+    <h2>The good stuff. <span class="tag">TAP AS YOU WEIGH</span></h2>
+    <div id="ingList"></div>
+    <div class="row"><button class="btn" id="resetIng">Clear ticks</button></div>
+  </section>
+
+  <!-- Water temp -->
+  <section class="card">
+    <h2>Water temp. <span class="tag">HIT YOUR TARGET</span></h2>
+    <p class="hint">Probe each just before you mix. The water temperature is what you control.</p>
+    <div class="grid2">
+      <label class="fld"><span>Target dough</span><input type="number" inputmode="decimal" step="0.5" data-wt="ddt"></label>
+      <label class="fld"><span>Room</span><input type="number" inputmode="decimal" step="0.5" data-wt="room"></label>
+      <label class="fld"><span>Flour</span><input type="number" inputmode="decimal" step="0.5" data-wt="flour"></label>
+      <label class="fld"><span>Poolish</span><input type="number" inputmode="decimal" step="0.5" data-wt="poolish"></label>
+    </div>
+    <label class="fld"><span>Mixing friction <small id="fricHint"></small></span><input type="number" inputmode="decimal" step="0.5" data-wt="friction"></label>
+    <div id="waterOut"></div>
+  </section>
+
+  <!-- Temp -->
+  <section class="card pink">
+    <h2>Temp check.</h2>
+    <div class="label">Final dough temp after kneading</div>
+    <div class="seg c3 temp" data-key="temp">
+      <button data-v="cool">Cool<small>&lt; 72°F / 22°C</small></button>
+      <button data-v="ideal">Ideal<small>73–76°F</small></button>
+      <button data-v="warm">Warm<small>77°F+ / 25°C+</small></button>
+    </div>
+    <div class="label">…or type the probe reading</div>
+    <div class="custom"><input id="doughTemp" type="number" inputmode="decimal" step="0.5" placeholder="e.g. 75" aria-label="Dough temperature"><span id="doughTempUnit">°F</span></div>
+    <div id="tempAlert"></div>
+  </section>
+
+  <!-- Method -->
+  <section class="card">
+    <h2>Method. <span class="tag">TAP WHEN DONE</span></h2>
+    <div id="stepList"></div>
+    <div class="row"><button class="btn" id="resetSteps">Reset method</button></div>
+  </section>
+
+  <!-- Bake -->
+  <section class="card blue">
+    <h2>Bake. <span class="tag" id="bakeTag">550°F · 2 STEELS</span></h2>
+    <div id="bakeBox"></div>
+  </section>
+
+  <!-- Log -->
+  <section class="card pink">
+    <h2>Bake log. <span class="tag">ON THIS PHONE</span></h2>
+    <div class="label">How did this batch turn out?</div>
+    <div class="stars" id="stars"></div>
+    <label class="fld"><span>Notes</span><textarea id="logNotes" placeholder="Crust, rise, flavour, what you’d change next time…"></textarea></label>
+    <div class="note" id="logSummary"></div>
+    <div class="row"><button class="btn solid" id="logSave">Save this batch</button></div>
+    <div id="logList"></div>
+    <div class="row"><button class="btn" id="logExport">Export log (CSV)</button></div>
+  </section>
+
+</main>
+
+<section class="promise-strip" aria-label="Our promise">
+  <span>SMALL BATCH, BIG HEART</span><span class="promise-flower" aria-hidden="true">✳</span>
+  <span>THREE-DAY DOUGH</span><span class="promise-flower" aria-hidden="true">✳</span>
+  <span>WORKS OFFLINE</span>
+</section>
+<footer class="foot">
+  <span class="wordmark"><span class="brand-mark" aria-hidden="true">R</span><span>Ralph's<small>GOOD THINGS TAKE DOUGH</small></span></span>
+  <span>Kitchen copy · saved on this phone</span>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> ON YOUR HOME SCREEN</p>
+    <h3>Install it,<br><em>sorted.</em></h3>
+    <div id="nativeInstallWrap" style="display:none">
+      <button class="primary" id="nativeInstall" style="margin-top:0">Install App</button>
+    </div>
+    <h4>iPhone / iPad (Safari)</h4>
+    <ol>
+      <li>Open this page in <b>Safari</b>.</li>
+      <li>Tap the <b>Share</b> button (square with ↑ arrow).</li>
+      <li>Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+    <h4>Android (Chrome)</h4>
+    <ol>
+      <li>Open this page in <b>Chrome</b>.</li>
+      <li>Tap the <b>⋮</b> menu (top right).</li>
+      <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+    </ol>
+    <p class="note">For full offline use, host this file on any HTTPS site (e.g. GitHub Pages / Netlify) and place <b>sw.js</b> next to it. Your settings and ticks are saved on the device.</p>
+    <button class="primary" id="modalClose">Lovely, thanks!</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*CALC-START*/
+// Baker's percentages (of total flour) from the 6 × 270 g reference batch.
+const PCT = {
+  poolFlour: 36.05, poolWater: 36.05, yeast: 0.126,
+  t00: 50.86, ww: 13.09, water: 29.85, starter: 13.09,
+  salt: 2.64, oil: 2.99, sweet: 3.56
+};
+const BUFFER = 0.0125;
+const YEAST_FACTOR = { ady: 1, idy: 0.75, fresh: 3 };
+const SWEET_PCT = { malt: PCT.sweet, maple: PCT.sweet, diastatic: 0.5, none: 0 };
+
+function calc(s) {
+  const yPct = PCT.yeast * YEAST_FACTOR[s.yeast];
+  const sPct = SWEET_PCT[s.sweet];
+  const totalPct = 100 + PCT.poolWater + yPct + PCT.water + PCT.starter + PCT.salt + PCT.oil + sPct;
+  const net = s.balls * s.weight;
+  const gross = net * (s.buffer ? 1 + BUFFER : 1);
+  const F = gross / (totalPct / 100);           // total flour
+  const g = p => F * p / 100;
+  let t00 = g(PCT.t00), ww = g(PCT.ww);
+  if (s.blend === '00') { t00 += ww; ww = 0; }
+  const starter = g(PCT.starter);
+  const water = g(PCT.poolWater) + g(PCT.water) + starter / 2;
+  const flour = F + starter / 2;
+  return {
+    F, net, gross, hydration: water / flour * 100,
+    pool: { flour: g(PCT.poolFlour), water: g(PCT.poolWater), yeast: g(yPct) },
+    fin: { t00, ww, water: g(PCT.water), starter, salt: g(PCT.salt), oil: g(PCT.oil), sweet: g(sPct) }
+  };
+}
+// Rounding: ≥10 g → whole grams; 1–10 g → 0.5 g; <1 g or yeast → 0.05 g (2 dp)
+function fmt(gr, isYeast) {
+  if (isYeast || gr < 1) return (Math.round(gr / 0.05) * 0.05).toFixed(2);
+  if (gr >= 10) return Math.round(gr).toLocaleString();
+  const v = Math.round(gr * 2) / 2;
+  return v % 1 ? v.toFixed(1) : String(v);
+}
+/*CALC-END*/
+
+// ---------- State ----------
+const DEFAULT = { balls: 6, weight: 270, buffer: true, sweet: 'malt', yeast: 'ady', blend: 'house',
+  temp: null, mixer: 'hand', unit: 'F', doughTemp: null, planEat: '', planPool: '14', planCold: '48',
+  water: { ddt: 75, room: 68, flour: 68, poolish: 68, fricHand: 6, fricSpiral: 20 }, ing: {}, steps: {}, timers: {}, bake: null, pizzaNo: 1, wake: false, hideInstall: false };
+let S;
+try { S = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem('ralphsDough') || '{}')); }
+catch (e) { S = Object.assign({}, DEFAULT); }
+S.water = Object.assign({}, DEFAULT.water, S.water || {});
+function save() { try { localStorage.setItem('ralphsDough', JSON.stringify(S)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+
+// ---------- Units (everything stored in °F) ----------
+const toC = f => (f - 32) * 5 / 9, toF = c => c * 9 / 5 + 32;
+const half = v => Math.round(v * 2) / 2;
+const tf = f => S.unit === 'C' ? Math.round(toC(f)) + '°C' : Math.round(f) + '°F';
+const tR = (a, b) => S.unit === 'C' ? `${Math.round(toC(a))}–${Math.round(toC(b))}°C` : `${a}–${b}°F`;
+const tOven = f => S.unit === 'C' ? Math.round(toC(f) / 5) * 5 + '°C' : f + '°F';
+const tDelta = d => (S.unit === 'C' ? half(d * 5 / 9) : half(d)) + '°';
+const showT = f => S.unit === 'C' ? half(toC(f)) : half(f);
+const showD = d => S.unit === 'C' ? half(d * 5 / 9) : half(d);
+const readT = v => S.unit === 'C' ? toF(v) : v;
+const readD = v => S.unit === 'C' ? v * 9 / 5 : v;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Water temp: dough temp ≈ average of room, flour, poolish, water + mixing friction
+function waterTemp() {
+  const w = S.water, fr = S.mixer === 'spiral' ? w.fricSpiral : w.fricHand;
+  return { t: 4 * w.ddt - w.room - w.flour - w.poolish - fr, fr };
+}
+const TEMP_NAME = { cool: 'Cool', ideal: 'Ideal', warm: 'Warm' };
+const classify = f => f < 72.5 ? 'cool' : f >= 76.5 ? 'warm' : 'ideal';
+const tempLabel = () => (S.doughTemp != null ? tf(S.doughTemp) + ' — ' : '') + TEMP_NAME[S.temp];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const YEAST_NAME = { ady: 'Active Dry Yeast', idy: 'Instant Dry Yeast', fresh: 'Fresh Yeast' };
+const SWEET_NAME = { malt: 'Barley Malt Extract', maple: 'Maple Syrup', diastatic: 'Diastatic Malt Powder', none: '' };
+
+// ---------- Render ----------
+function render() {
+  const R = calc(S);
+  $('balls').value = S.balls;
+  if (document.activeElement !== $('weight')) $('weight').value = S.weight;
+  document.querySelectorAll('#weightChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.w === S.weight));
+  $('bufferToggle').classList.toggle('on', S.buffer);
+  $('bufferToggle').setAttribute('aria-pressed', S.buffer);
+  document.querySelectorAll('.seg').forEach(seg => {
+    const k = seg.dataset.key;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[k] === b.dataset.v));
+  });
+  $('sNet').textContent = Math.round(R.net).toLocaleString() + 'g';
+  $('sGross').textContent = Math.round(R.gross).toLocaleString() + 'g';
+  $('sHyd').textContent = Math.round(R.hydration) + '%';
+
+  renderIngredients(R);
+  renderTemp();
+  renderSteps(R);
+  renderBake();
+  renderWater();
+  renderPlan();
+  renderLog();
+  $('unitBtn').textContent = '°' + S.unit;
+}
+
+function ingRow(id, name, grams, sub, isYeast) {
+  const done = !!S.ing[id];
+  return `<button class="ing${done ? ' done' : ''}" data-ing="${id}">
+    <span class="box">${done ? '✓' : ''}</span>
+    <span class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</span>
+    <span class="g">${fmt(grams, isYeast)}<u>g</u></span></button>`;
+}
+
+function renderIngredients(R) {
+  const p = R.pool, f = R.fin;
+  let h = `<div class="subhead"><span>① Poolish</span><span>night before</span></div>`;
+  h += ingRow('pFlour', 'Bread Flour', p.flour);
+  h += ingRow('pWater', 'Water', p.water, 'lukewarm');
+  h += ingRow('pYeast', YEAST_NAME[S.yeast], p.yeast, S.yeast === 'ady' ? '' : 'replaces active dry', true);
+  h += `<div class="subhead" style="margin-top:20px"><span>② Final Dough</span><span>mix day</span></div>`;
+  h += ingRow('fT00', 'Type 00 Flour', f.t00, S.blend === '00' ? 'includes wholemeal share' : '');
+  if (f.ww > 0) h += ingRow('fWW', 'Strong Wholemeal Flour', f.ww);
+  h += ingRow('fWater', 'Water', f.water, 'at ' + tf(waterTemp().t) + (S.sweet === 'malt' ? ' — dissolve malt in it' : ''));
+  h += ingRow('fStarter', 'Sourdough Starter', f.starter, '100% hydration, active');
+  h += ingRow('fSalt', 'Fine Sea Salt', f.salt);
+  h += ingRow('fOil', 'Extra Virgin Olive Oil', f.oil);
+  if (S.sweet !== 'none') h += ingRow('fSweet_' + S.sweet, SWEET_NAME[S.sweet], f.sweet,
+    S.sweet === 'malt' ? 'contains gluten (barley)' : S.sweet === 'diastatic' ? '0.5% of flour — don’t exceed' : '1:1 for barley malt');
+  if (S.sweet === 'malt') h += `<div class="note">⚠️ <b>Allergen:</b> barley malt extract contains gluten. Dissolve it in the final-dough water before mixing.</div>`;
+  if (S.sweet === 'diastatic') h += `<div class="note warn">⚠️ <b>Don’t over-use diastatic malt.</b> It’s enzymatically active — too much makes dough slack, gummy and over-browned, especially over a long cold ferment.</div>`;
+  if (S.sweet === 'none') h += `<div class="note">No browning agent — expect a paler crust; you may need a slightly longer or hotter bake.</div>`;
+  h += `<div class="note total">Total flour <b>${Math.round(R.F)}g</b> · ${S.balls} × ${S.weight}g${S.buffer ? ' + 1.25% buffer' : ''}</div>`;
+  $('ingList').innerHTML = h;
+}
+
+function tempMsg(k) {
+  return {
+    cool: `❄️ Cool dough (< ${tf(72)}). Fermentation will be slow — give bulk and the post-ball rest their full time (or a bit more), and lean toward the longer end of the cold ferment.`,
+    ideal: `✅ Right in the zone (${tR(73, 76)}). Follow the method as written.`,
+    warm: `🔥 Warm dough (${tf(77)}+). SKIP the 30-min post-ball rest — ball up and go straight into the fridge. Keep bulk short and check the dough early. Use cooler water next batch.`
+  }[k];
+}
+function renderTemp() {
+  const lbl = { cool: `Cool<small>&lt; ${tf(72)}</small>`, ideal: `Ideal<small>${tR(73, 76)}</small>`, warm: `Warm<small>${tf(77)}+</small>` };
+  document.querySelectorAll('.temp button').forEach(b => b.innerHTML = lbl[b.dataset.v]);
+  $('doughTempUnit').textContent = '°' + S.unit;
+  if (document.activeElement !== $('doughTemp')) $('doughTemp').value = S.doughTemp != null ? showT(S.doughTemp) : '';
+  let h = S.temp ? `<div class="alert ${S.temp}">${tempMsg(S.temp)}</div>`
+    : `<div class="note">Probe the center of the dough right after kneading and tap a range or type the reading — the method below adjusts automatically.</div>`;
+  if (S.doughTemp != null) {
+    const diff = S.doughTemp - S.water.ddt, wt = waterTemp();
+    if (S.calFor === S.doughTemp) h += `<div class="note">✓ Friction updated to ${tDelta(wt.fr)} — the water temp above now accounts for it.</div>`;
+    else if (Math.abs(diff) >= 1) {
+      const nf = Math.max(0, wt.fr + 4 * diff);
+      h += `<div class="note">That’s <b>${diff > 0 ? '+' : '−'}${tDelta(Math.abs(diff))}</b> off your ${tf(S.water.ddt)} target. If you used the suggested ${tf(wt.t)} water, your ${S.mixer === 'spiral' ? 'spiral mixer' : 'hand-kneading'} friction is closer to <b>${tDelta(nf)}</b> than ${tDelta(wt.fr)}.
+        <button class="btn" data-cal="${nf}">Use ${tDelta(nf)} friction next batch</button></div>`;
+    } else h += `<div class="note">Spot on — within ${tDelta(1)} of your ${tf(S.water.ddt)} target. Your water calculation is dialled in.</div>`;
+  }
+  $('tempAlert').innerHTML = h;
+}
+
+// ---------- Water temp ----------
+function renderWater() {
+  const w = S.water, wt = waterTemp();
+  document.querySelectorAll('[data-wt]').forEach(i => {
+    if (document.activeElement === i) return;
+    const k = i.dataset.wt;
+    i.value = k === 'friction' ? showD(wt.fr) : showT(w[k]);
+  });
+  $('fricHint').textContent = (S.mixer === 'spiral' ? '· spiral mixer' : '· by hand') + ' · in °' + S.unit;
+  let h = `<div class="readout water"><span>USE WATER AT</span><div class="big">${tf(wt.t)}</div><small>for ${tf(w.ddt)} dough · ${S.mixer === 'spiral' ? 'spiral' : 'hand'} friction ${tDelta(wt.fr)}</small></div>`;
+  if (wt.t > 105) h += `<div class="note warn">⚠️ That’s hotter than your yeast and starter will like. Cap the water at about ${tf(95)} and warm the room or flour instead — or accept slightly cooler dough and extend bulk.</div>`;
+  else if (wt.t < 40) h += `<div class="note warn">🧊 Colder than tap water. Use fridge-cold water plus ice — weigh the ice as part of the ${tf(wt.t)} water total and make sure it’s melted before mixing.</div>`;
+  else if (wt.t < 55) h += `<div class="note">🧊 Use fridge-cold water for this one.</div>`;
+  h += `<div class="note">Friction is the heat added by mixing. Start with ~${tDelta(6)} by hand or ~${tDelta(20)} for a spiral mixer — the Temp check below will fine-tune it after each batch.</div>`;
+  $('waterOut').innerHTML = h;
+}
+
+// ---------- Planner ----------
+const pad = n => String(n).padStart(2, '0');
+const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+if (!S.planEat) { const d = new Date(); d.setDate(d.getDate() + 3); d.setHours(19, 0, 0, 0); S.planEat = toLocalInput(d); }
+function planEvents() {
+  const E = new Date(S.planEat).getTime(); if (isNaN(E)) return [];
+  const T = S.temp || 'ideal', H = 3600000, M = 60000;
+  const temperH = { cool: 3.5, ideal: 2.5, warm: 1.75 }[T];
+  const mixMins = 5 + 15 + 15 + 30 + 10 + (T === 'warm' ? 0 : 30);
+  const out = E - temperH * H, fridge = out - S.planCold * H, mix = fridge - mixMins * M, pool = mix - S.planPool * H;
+  const hrs = v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return ((h ? h + ' h' : '') + (m ? ' ' + m + ' min' : '')).trim(); };
+  return [
+    { k: 'pool', t: 'Make the poolish', at: pool, x: `Ferments ${S.planPool} h at room temp` },
+    { k: 'feed', t: 'Feed your starter', at: mix - 5 * H, x: 'So it’s active and near its peak at mix time — adjust for your starter' },
+    { k: 'mix', t: 'Mix the dough', at: mix, x: `Mix, autolyse, knead, bulk, ball${T === 'warm' ? '' : ', rest'} — about ${hrs(Math.round(mixMins / 15) / 4)}` },
+    { k: 'fridge', t: 'Into the fridge', at: fridge, x: `${S.planCold} h cold ferment` },
+    { k: 'out', t: 'Take the dough out', at: out, x: `Temper ${hrs(temperH)} at room temp` },
+    { k: 'preheat', t: 'Preheat the oven', at: E - 2 * H, x: `${tOven(550)}, both steels, at least 2 h` },
+    { k: 'bake', t: 'First pizza in', at: E, x: `${S.balls} pizzas × 13 min each` }
+  ].sort((a, b) => a.at - b.at);
+}
+const fmtWhen = t => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' +
+  new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+function renderPlan() {
+  if (document.activeElement !== $('planEat')) $('planEat').value = S.planEat;
+  const ev = planEvents(), now = Date.now();
+  if (!ev.length) { $('planOut').innerHTML = '<div class="note">Pick a date and time above.</div>'; return; }
+  const next = ev.find(e => e.at > now);
+  let h = '';
+  if (ev[0].at < now) h += `<div class="note warn">⏰ The poolish would have needed to start ${fmtWhen(ev[0].at).replace('<br>', ' at ')}. Pick a later time, or shorten the poolish or cold ferment.</div>`;
+  const night = ev.filter(e => e.k !== 'bake' && e.at > now && (new Date(e.at).getHours() >= 23 || new Date(e.at).getHours() < 6));
+  if (night.length) h += `<div class="note">🌙 ${night.map(e => e.t.toLowerCase()).join(' and ')} land${night.length > 1 ? '' : 's'} in the middle of the night. Try a different poolish or cold-ferment length to move ${night.length > 1 ? 'them' : 'it'}.</div>`;
+  if (S.temp === 'warm' && +S.planCold === 72) h += `<div class="note warn">🔥 Your last dough reading was warm — 72 h risks over-proofing. 24–48 h is safer.</div>`;
+  h += '<ol class="stages plan">' + ev.map(e => `<li class="${e.at < now ? 'past' : e === next ? 'hl' : ''}"><span class="rng">${fmtWhen(e.at)}</span><div><div class="st">${e.t}</div><div class="sx">${e.x}</div></div></li>`).join('') + '</ol>';
+  h += `<div class="note">Tempering time follows your Temp check (${S.temp ? TEMP_NAME[S.temp].toLowerCase() : 'ideal by default'}).</div>`;
+  $('planOut').innerHTML = h;
+}
+function downloadFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function downloadIcs() {
+  const ev = planEvents(); if (!ev.length) return;
+  const f = t => { const d = new Date(t); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
+  const ic = t => String(t).replace(/[\\,;]/g, m => '\\' + m);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ralphs//Dough Calculator//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  ev.forEach(e => L.push('BEGIN:VEVENT', `UID:ralphs-${f(new Date(S.planEat))}-${e.k}@dough-calculator`, `DTSTAMP:${stamp}`,
+    `DTSTART:${f(e.at)}`, `DTEND:${f(e.at + 15 * 60000)}`, `SUMMARY:${ic('🍕 ' + e.t)}`, `DESCRIPTION:${ic(e.x)}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${ic(e.t)}`, 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT'));
+  L.push('END:VCALENDAR');
+  downloadFile('ralphs-bake-plan.ics', L.join('\r\n'), 'text/calendar');
+  toast('Calendar file ready — open it to add the reminders');
+}
+
+// ---------- Bake log ----------
+let LOG = [];
+try { LOG = JSON.parse(localStorage.getItem('ralphsDoughLog') || '[]'); } catch (e) {}
+function saveLog() { try { localStorage.setItem('ralphsDoughLog', JSON.stringify(LOG)); } catch (e) {} }
+let rating = 0, delArm = null;
+const settingsLine = x => `${x.balls} × ${x.weight}g · ${x.sweet === 'none' ? 'no sweetener' : SWEET_NAME[x.sweet]} · ${YEAST_NAME[x.yeast]} · ${x.blend === '00' ? '100% Type 00' : 'House blend'} · ${x.mixer === 'spiral' ? 'spiral mixer' : 'by hand'}`;
+function renderLog() {
+  $('stars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-star="${i}" class="${i <= rating ? 'on' : ''}" aria-label="${i} star${i > 1 ? 's' : ''}">${i <= rating ? '★' : '☆'}</button>`).join('');
+  $('logSummary').innerHTML = `<b>Will save:</b> ${settingsLine(S)} · dough ${S.doughTemp != null ? tf(S.doughTemp) : (S.temp ? TEMP_NAME[S.temp].toLowerCase() : 'not logged')} · water ${tf(waterTemp().t)} · ${S.planCold} h cold`;
+  $('logList').innerHTML = LOG.length ? LOG.slice().reverse().map(e => `<div class="log-item">
+      <div class="log-top"><span>${new Date(e.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="log-stars">${'★'.repeat(e.rating)}${'☆'.repeat(5 - e.rating)}</span></div>
+      <div class="sx">${settingsLine(e)}</div>
+      <div class="sx">Dough ${e.doughTemp != null ? tf(e.doughTemp) : (e.tempCat ? TEMP_NAME[e.tempCat].toLowerCase() : '—')} · water ${tf(e.water)} · ${e.cold} h cold</div>
+      ${e.notes ? `<p>${esc(e.notes)}</p>` : ''}
+      <div class="log-btns"><button data-use="${e.id}">Use these settings</button><button data-del="${e.id}" class="${delArm === e.id ? 'armed' : ''}">${delArm === e.id ? 'Tap again to delete' : 'Delete'}</button></div>
+    </div>`).join('') : '<p class="log-empty">No bakes logged yet — save your first batch above.</p>';
+}
+function exportCsv() {
+  if (!LOG.length) { toast('Nothing in the log yet'); return; }
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['date', 'rating', 'balls', 'ball_weight_g', 'sweetener', 'yeast', 'flour', 'mixer', 'dough_temp_F', 'water_temp_F', 'cold_ferment_h', 'notes']];
+  LOG.forEach(e => rows.push([e.date.slice(0, 10), e.rating, e.balls, e.weight, SWEET_NAME[e.sweet] || 'None', YEAST_NAME[e.yeast], e.blend === '00' ? '100% Type 00' : 'House blend',
+    e.mixer, e.doughTemp != null ? Math.round(e.doughTemp * 10) / 10 : '', Math.round(e.water), e.cold, e.notes]));
+  downloadFile('ralphs-bake-log.csv', rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+}
+
+function buildSteps(R) {
+  const p = R.pool, f = R.fin, w = (g, y) => `<b class="w">${fmt(g, y)}g</b>`;
+  const T = S.temp || 'ideal';
+  const L = [];
+  const yeastHow = {
+    ady: `Stir ${w(p.yeast, 1)} active dry yeast into the ${w(p.water)} lukewarm water (~${tR(95, 105)}) and let it sit 5–10 min until foamy.`,
+    idy: `Whisk ${w(p.yeast, 1)} instant yeast straight into the bread flour, then add the ${w(p.water)} water.`,
+    fresh: `Crumble ${w(p.yeast, 1)} fresh yeast into the ${w(p.water)} water and stir until fully dissolved.`
+  }[S.yeast];
+  L.push({ id: 'poolish', t: 'Make the poolish (night before)',
+    x: `${yeastHow} ${S.yeast === 'idy' ? 'Mix' : `Add ${w(p.flour)} bread flour and mix`} until no dry flour remains. Cover and ferment 12–16 h at room temperature, until bubbly, domed and just starting to recede.` });
+
+  if (S.sweet === 'malt') L.push({ id: 'sweet_malt', t: 'Dissolve the barley malt',
+    x: `Stir ${w(f.sweet)} barley malt extract into the ${w(f.water)} final-dough water (at <b>${tf(waterTemp().t)}</b> — see Water temp) until fully dissolved. It’s thick and sticky, so don’t add it straight to the flour; if your water is very cold, loosen the malt in a splash of warm water first. ⚠️ Contains gluten.` });
+  if (S.sweet === 'maple') L.push({ id: 'sweet_maple', t: 'Stir in the maple syrup',
+    x: `Stir ${w(f.sweet)} maple syrup into the ${w(f.water)} final-dough water until combined. Maple browns a little faster and adds a touch of moisture — watch the rim during the bake and pull it slightly earlier if it darkens quickly.` });
+  if (S.sweet === 'diastatic') L.push({ id: 'sweet_dia', t: 'Whisk in the diastatic malt',
+    x: `Whisk ${w(f.sweet)} diastatic malt powder evenly through the Type 00 flour so there are no clumps. ⚠️ Don’t round up — more than ~0.5–1% of flour turns the dough slack and gummy.` });
+
+  const flours = f.ww > 0 ? `${w(f.t00)} Type 00 and ${w(f.ww)} strong wholemeal flour` : `${w(f.t00)} Type 00 flour`;
+  const liquid = (S.sweet === 'malt' || S.sweet === 'maple') ? 'sweetened final water' : `${w(f.water)} final water`;
+  const spiral = S.mixer === 'spiral';
+  const noSweet = S.sweet === 'none' ? ' (No browning agent this batch.)' : '';
+  L.push(spiral
+    ? { id: 'mix', t: 'Mix — 2 min on low',
+        x: `Add the poolish, the ${liquid}, ${w(f.starter)} active sourdough starter and the ${flours} to the spiral mixer bowl — everything except the salt and oil. Mix 2 min on low (~100 RPM) until no dry flour remains.${noSweet}` }
+    : { id: 'mix', t: 'Combine & mix',
+        x: `In a large bowl, loosen the poolish with the ${liquid} and ${w(f.starter)} active sourdough starter. Add the ${flours} and mix until shaggy with no dry patches.${noSweet}` });
+  L.push({ id: 'autolyse', t: 'Autolyse — 15 min', timer: 15,
+    x: spiral ? 'Leave the dough to rest in the mixer bowl, covered. Hold off on the salt and oil until after.'
+      : 'Cover the bowl and rest. Hold off on the salt and oil until after.' });
+  L.push(spiral
+    ? { id: 'knead', t: 'Salt, oil & develop',
+        x: `Run the mixer at ~150 RPM (low–medium) and add ${w(f.salt)} fine sea salt; mix 2 min. At the 3-min mark, stream in ${w(f.oil)} olive oil, then increase to ~300 RPM (high) and mix until the dough reaches <b>${tf(S.water.ddt)}</b> — about 6 min in total.` }
+    : { id: 'knead', t: 'Add salt, oil & knead',
+        x: `Sprinkle in ${w(f.salt)} fine sea salt and knead ~5 min. Drizzle in ${w(f.oil)} olive oil in 2–3 additions, kneading until fully absorbed and the dough is smooth and elastic (5–8 min more). Aim for a dough temperature of about <b>${tf(S.water.ddt)}</b>.` });
+  L.push({ id: 'temp', t: 'Check dough temperature',
+    x: S.temp ? `Logged: <b>${tempLabel()}</b>. Steps below are adjusted.`
+      : 'Probe the center and select the range in the <b>Dough Temp Check</b> panel above — the next steps adjust.' });
+
+  L.push({ id: 'bulk', t: 'Bulk ferment — 30 min', timer: 30, x: {
+    cool: 'Cover and leave somewhere warm (an oven with just the light on works). If it hasn’t relaxed and puffed slightly after 30 min, give it another 15–30 min.',
+    ideal: 'Round the dough into a ball, cover and rest at room temperature until slightly puffy and relaxed.',
+    warm: 'Cover and rest — but check at 15–20 min. If it’s already puffy, move on to dividing early.' }[T] });
+
+  L.push({ id: 'divide', t: `Divide & ball — ${S.balls} × ${S.weight}g`,
+    x: `Divide into ${S.balls} pieces of <b class="w">${S.weight}g</b>${S.buffer ? ' (the small leftover is your bowl-loss buffer — use it to top up any light balls)' : ''}. Shape into tight, smooth balls and place in lightly oiled lidded containers or a dough tray.` });
+
+  if (T === 'warm') L.push({ id: 'rest_skip', t: 'Skip the post-ball rest', skip: true,
+    x: `Dough is ${tf(77)}+ — lid the containers and go <b>straight into the fridge</b> to stop it over-fermenting.` });
+  else L.push({ id: 'rest', t: 'Post-ball rest — 30 min', timer: 30,
+    x: T === 'cool' ? 'Rest covered at room temp for the full 30 min (up to 45 if the kitchen is cold), then into the fridge.'
+      : 'Rest covered at room temp, then into the fridge.' });
+
+  L.push({ id: 'cold', t: 'Cold ferment', x: {
+    cool: 'Refrigerate 48–72 h. Cooler dough ferments slowly and rewards the longer end of the window.',
+    ideal: 'Refrigerate 24–72 h — 48 h is the sweet spot for flavour and extensibility.',
+    warm: 'Refrigerate 24–48 h and check it at 24 h — warm dough over-proofs faster, so don’t push it to 72 h.' }[T] });
+  L.push({ id: 'temper', t: 'Temper before baking', x: {
+    cool: 'Take the balls out 3–4 h before baking. They’re ready when soft, airy and about 1.5× their original size.',
+    ideal: 'Take the balls out 2–3 h before baking, until soft, relaxed and airy.',
+    warm: 'Take the balls out only 1.5–2 h before baking and bake as soon as they’re relaxed — don’t let them get gassy and fragile.' }[T] });
+  return L;
+}
+
+function fmtTime(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, '0');
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + sec : m + ':' + sec;
+}
+function timerHTML(st) {
+  const end = S.timers[st.id];
+  if (!end) return `<div class="timer"><button class="go" data-tstart="${st.id}" data-min="${st.timer}">▶ ${st.label || `Start ${st.timer}:00 timer`}</button></div>`;
+  const left = end - Date.now();
+  if (left <= 0) return `<div class="timer"><button class="go fin" data-tclear="${st.id}">✓ Time’s up — tap to dismiss</button></div>`;
+  return `<div class="timer"><button class="go run" data-tid="${st.id}">⏱ ${fmtTime(left)}</button><button class="x" data-tclear="${st.id}">Stop</button></div>`;
+}
+let STEPS = [];
+function renderSteps(R) {
+  STEPS = buildSteps(R);
+  $('stepList').innerHTML = STEPS.map((st, i) => {
+    const done = !!S.steps[st.id];
+    return `<div class="step${done ? ' done' : ''}${st.skip ? ' skip' : ''}" data-step="${st.id}">
+      <div class="num">${done ? '✓' : i + 1}</div>
+      <div class="bd"><div class="tt">${st.t}</div><div class="tx">${st.x}</div>${st.timer ? timerHTML(st) : ''}</div></div>`;
+  }).join('');
+}
+
+// ---------- Bake ----------
+const BAKE = [
+  { end: 5, t: 'Lower steel', x: 'Launch onto the pizza screen and bake on the lower steel.' },
+  { end: 8, t: 'Move to the upper steel', x: 'Transfer the pizza, still on its screen, to the upper steel.' },
+  { end: 10, t: 'Ditch the screen', x: 'Slide the pizza off the screen and bake directly on the upper steel.' },
+  { end: 12, t: 'Lower steel + broiler on max', x: 'Move the pizza back to the lower steel and turn the broiler to maximum.' },
+  { end: 13, t: 'Finish under the broiler', x: 'Move to the upper steel, directly under the broiler. Watch closely — it goes fast.' }
+];
+const BAKE_TOTAL = BAKE[BAKE.length - 1].end * 60;
+function bakeState() {
+  if (!S.bake) return null;
+  const el = (Date.now() - S.bake) / 1000;
+  return { el, idx: BAKE.findIndex(st => el < st.end * 60) }; // idx -1 = finished
+}
+let lastBakeIdx = (bakeState() || {}).idx;
+function renderBake() {
+  S.pizzaNo = clamp(S.pizzaNo || 1, 1, S.balls);
+  const b = bakeState();
+  let h = `<div class="note">Preheat to <b>${tOven(550)}</b> for at least <b>2 hours</b> with baking steels on both the top and bottom racks.</div>`;
+  h += timerHTML({ id: 'preheat', timer: 120, label: 'Start 2-hour preheat timer' });
+  h += `<div class="counter"><div class="label">Bake sequence</div><div><button data-bake="minus" aria-label="Previous pizza">−</button><span>Pizza ${S.pizzaNo} of ${S.balls}</span><button data-bake="plus" aria-label="Next pizza">+</button></div></div>`;
+  if (b && b.idx >= 0) {
+    const st = BAKE[b.idx], nx = BAKE[b.idx + 1];
+    h += `<div class="readout"><span>NOW</span><b>${st.t}</b><div class="big" id="bakeBig">${fmtTime((st.end * 60 - b.el) * 1000)}</div>
+      <small id="bakeSmall">${nx ? 'then: ' + nx.t : 'until done'} · ${fmtTime(b.el * 1000)} of 13:00</small></div>`;
+  } else if (b) {
+    h += `<div class="readout done"><span>DONE</span><b>Pizza ${S.pizzaNo} is ready!</b><small>Pull it, rest it a minute, slice.</small></div>`;
+  }
+  h += '<ol class="stages">' + BAKE.map((st, i) => {
+    const from = i ? BAKE[i - 1].end : 0;
+    const cls = b ? (b.idx === -1 || i < b.idx ? 'past' : i === b.idx ? 'cur' : '') : '';
+    return `<li class="${cls}"><span class="rng">${st.end - from === 1 ? 'Min ' + st.end : from + '–' + st.end}</span><div><div class="st">${st.t}</div><div class="sx">${st.x}</div></div></li>`;
+  }).join('') + '</ol>';
+  if (!b) h += `<div class="bake-btns"><button class="go" data-bake="start">▶ Pizza in — start 13-min bake</button></div>`;
+  else if (b.idx >= 0) h += `<div class="bake-btns"><button class="x" data-bake="stop">Stop</button></div>`;
+  else h += `<div class="bake-btns"><button class="go alt" data-bake="next">${S.pizzaNo >= S.balls ? 'Last one done — start over' : 'Next pizza →'}</button></div>`;
+  h += `<div class="note">The timer beeps and buzzes at every move. These times suit one home oven — adjust for yours.</div>`;
+  $('bakeBox').innerHTML = h;
+  $('bakeTag').textContent = tOven(550) + ' · 2 STEELS';
+}
+
+// ---------- Events ----------
+function setBalls(v) { S.balls = clamp(Math.round(+v || 1), 1, 100); save(); render(); }
+$('ballsMinus').onclick = () => setBalls(S.balls - 1);
+$('ballsPlus').onclick = () => setBalls(S.balls + 1);
+$('balls').addEventListener('change', e => setBalls(e.target.value));
+$('weightChips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  S.weight = +c.dataset.w; save(); render();
+});
+$('weight').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (v >= 50 && v <= 2000) { S.weight = v; save(); render(); }
+});
+$('weight').addEventListener('change', e => { S.weight = clamp(parseFloat(e.target.value) || 270, 50, 2000); save(); render(); });
+$('bufferToggle').onclick = () => { S.buffer = !S.buffer; save(); render(); };
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S[seg.dataset.key] = b.dataset.v;
+  if (seg.dataset.key === 'temp') S.doughTemp = null;
+  save(); render();
+}));
+$('ingList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ing]'); if (!b) return;
+  const id = b.dataset.ing; S.ing[id] = !S.ing[id]; save(); render();
+  if (navigator.vibrate) navigator.vibrate(15);
+});
+$('unitBtn').onclick = () => { S.unit = S.unit === 'F' ? 'C' : 'F'; save(); render(); };
+document.querySelectorAll('[data-wt]').forEach(i => i.addEventListener('input', () => {
+  const v = parseFloat(i.value); if (isNaN(v)) return;
+  const k = i.dataset.wt;
+  if (k === 'friction') S.water[S.mixer === 'spiral' ? 'fricSpiral' : 'fricHand'] = readD(v);
+  else S.water[k] = readT(v);
+  save(); render();
+}));
+$('doughTemp').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (isNaN(v)) { S.doughTemp = null; } else { S.doughTemp = readT(v); S.temp = classify(S.doughTemp); }
+  save(); render();
+});
+$('tempAlert').addEventListener('click', e => {
+  const b = e.target.closest('[data-cal]'); if (!b) return;
+  S.water[S.mixer === 'spiral' ? 'fricSpiral' : 'fricHand'] = +b.dataset.cal; S.calFor = S.doughTemp; save(); render();
+  toast('Friction updated — water temp recalculated');
+});
+$('planEat').addEventListener('change', e => { S.planEat = e.target.value; save(); render(); });
+$('planIcs').onclick = downloadIcs;
+$('stars').addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; rating = +b.dataset.star; renderLog(); });
+$('logSave').onclick = () => {
+  if (!rating) { toast('Give it a star rating first'); return; }
+  LOG.push({ id: Date.now(), date: new Date().toISOString(), balls: S.balls, weight: S.weight, buffer: S.buffer, sweet: S.sweet, yeast: S.yeast,
+    blend: S.blend, mixer: S.mixer, doughTemp: S.doughTemp, tempCat: S.temp, water: waterTemp().t, cold: +S.planCold, rating, notes: $('logNotes').value.trim() });
+  saveLog(); rating = 0; $('logNotes').value = ''; renderLog(); toast('Saved to your bake log');
+};
+$('logList').addEventListener('click', e => {
+  const u = e.target.closest('[data-use]'), d = e.target.closest('[data-del]');
+  if (u) {
+    const x = LOG.find(l => l.id === +u.dataset.use); if (!x) return;
+    ['balls', 'weight', 'buffer', 'sweet', 'yeast', 'blend', 'mixer'].forEach(k => { if (x[k] !== undefined) S[k] = x[k]; });
+    S.planCold = String(x.cold); save(); render(); toast('Settings loaded from ' + new Date(x.date).toLocaleDateString());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (d) {
+    const id = +d.dataset.del;
+    if (delArm === id) { LOG = LOG.filter(l => l.id !== id); delArm = null; saveLog(); }
+    else { delArm = id; setTimeout(() => { if (delArm === id) { delArm = null; renderLog(); } }, 4000); }
+    renderLog();
+  }
+});
+$('logExport').onclick = exportCsv;
+$('resetIng').onclick = () => { S.ing = {}; save(); render(); };
+$('resetSteps').onclick = () => { S.steps = {}; S.timers = {}; save(); render(); };
+function timerClick(e) {
+  const ts = e.target.closest('[data-tstart]'), tc = e.target.closest('[data-tclear]'), tr = e.target.closest('[data-tid]');
+  if (ts) { unlockAudio(); S.timers[ts.dataset.tstart] = Date.now() + ts.dataset.min * 60000; save(); render(); return true; }
+  if (tc) { const id = tc.dataset.tclear; const wasDone = S.timers[id] <= Date.now(); delete S.timers[id]; if (wasDone) S.steps[id] = true; save(); render(); return true; }
+  return !!tr;
+}
+$('bakeBox').addEventListener('click', e => {
+  if (timerClick(e)) return;
+  const b = e.target.closest('[data-bake]'); if (!b) return;
+  const a = b.dataset.bake;
+  if (a === 'start') { unlockAudio(); S.bake = Date.now(); lastBakeIdx = 0; toast('Pizza ' + S.pizzaNo + ' in — lower steel'); }
+  if (a === 'stop') { S.bake = null; }
+  if (a === 'next') { S.bake = null; S.pizzaNo = S.pizzaNo >= S.balls ? 1 : S.pizzaNo + 1; }
+  if (a === 'minus') S.pizzaNo = Math.max(1, S.pizzaNo - 1);
+  if (a === 'plus') S.pizzaNo = Math.min(S.balls, S.pizzaNo + 1);
+  save(); renderBake();
+});
+$('stepList').addEventListener('click', e => {
+  if (timerClick(e)) return;
+  const st = e.target.closest('[data-step]'); if (!st) return;
+  S.steps[st.dataset.step] = !S.steps[st.dataset.step]; save(); render();
+  if (navigator.vibrate) navigator.vibrate(15);
+});
+
+// ---------- Timers ----------
+let audioCtx = null;
+function unlockAudio() {
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+}
+function beep() {
+  if (!audioCtx) return;
+  try {
+    [0, 0.35, 0.7, 1.4, 1.75, 2.1].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const s = audioCtx.currentTime + t; g.gain.setValueAtTime(0.18, s); g.gain.exponentialRampToValueAtTime(0.001, s + 0.25);
+      o.start(s); o.stop(s + 0.26);
+    });
+  } catch (e) {}
+}
+const alerted = {};
+setInterval(() => {
+  let any = false;
+  for (const id in S.timers) {
+    any = true;
+    if (S.timers[id] <= Date.now() && !alerted[id]) {
+      alerted[id] = true; beep();
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+      const st = STEPS.find(s => s.id === id); toast('⏰ ' + (id === 'preheat' ? 'Oven preheated' : st ? st.t.split(' —')[0] : 'Timer') + ' — done!');
+    }
+  }
+  for (const id in alerted) if (!S.timers[id]) delete alerted[id];
+  const bs = bakeState();
+  if (bs) {
+    if (bs.idx !== lastBakeIdx) {
+      lastBakeIdx = bs.idx; beep();
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+      toast(bs.idx >= 0 ? '🔁 ' + BAKE[bs.idx].t : '🍕 Pizza ' + S.pizzaNo + ' is done!');
+      renderBake();
+    } else if (bs.idx >= 0) {
+      const st = BAKE[bs.idx], nx = BAKE[bs.idx + 1];
+      const big = $('bakeBig'), sm = $('bakeSmall');
+      if (big) big.textContent = fmtTime((st.end * 60 - bs.el) * 1000);
+      if (sm) sm.textContent = (nx ? 'then: ' + nx.t : 'until done') + ' · ' + fmtTime(bs.el * 1000) + ' of 13:00';
+    }
+  }
+  if (any) {
+    // update only timer text to avoid re-rendering whole page
+    document.querySelectorAll('[data-tid]').forEach(b => {
+      const left = S.timers[b.dataset.tid] - Date.now();
+      if (left <= 0) render(); else b.textContent = '⏱ ' + fmtTime(left);
+    });
+  }
+}, 500);
+// mark timers already finished on load as alerted (no surprise beeps)
+for (const id in S.timers) if (S.timers[id] <= Date.now()) alerted[id] = true;
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ---------- Wake Lock ----------
+let wakeLock = null;
+async function requestWake() {
+  if (!('wakeLock' in navigator)) { toast('Screen Wake Lock isn’t supported in this browser'); S.wake = false; updateWake(); return; }
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; updateWake(); });
+  } catch (e) { wakeLock = null; if (S.wake) toast('Couldn’t keep screen awake (' + e.name + ')'); }
+  updateWake();
+}
+function updateWake() {
+  const on = S.wake && !!wakeLock;
+  $('wakeBtn').classList.toggle('on', S.wake);
+  $('wakeBtn').setAttribute('aria-pressed', S.wake);
+  $('wakeTxt').textContent = S.wake ? (on ? 'Screen Awake: On' : 'Screen Awake: …') : 'Screen Awake: Off';
+}
+$('wakeBtn').onclick = async () => {
+  S.wake = !S.wake; save();
+  if (S.wake) { await requestWake(); if (wakeLock) toast('Screen will stay on'); }
+  else { try { wakeLock && await wakeLock.release(); } catch (e) {} wakeLock = null; updateWake(); }
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (S.wake && !wakeLock) requestWake();
+    render(); // refresh timers after backgrounding
+  }
+});
+
+// ---------- PWA: icon, manifest, service worker, install ----------
+function makeIcon(size) {
+  // Same artwork as the Ralph's ordering app icon
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+  const k = size / 128; x.scale(k, k);
+  x.fillStyle = '#355847'; x.beginPath(); x.roundRect ? x.roundRect(0, 0, 128, 128, 28) : x.rect(0, 0, 128, 128); x.fill();
+  x.fillStyle = '#f1d78f'; x.strokeStyle = '#d59b5e'; x.lineWidth = 8; x.beginPath(); x.arc(64, 64, 44, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.fillStyle = '#ba5139'; [[51, 49], [77, 58], [59, 78]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 7, 0, Math.PI * 2); x.fill(); });
+  x.strokeStyle = '#f7f3eb'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(92, 27); x.lineTo(92, 45); x.moveTo(83, 36); x.lineTo(101, 36); x.stroke();
+  return c.toDataURL('image/png');
+}
+try {
+  const i192 = makeIcon(192), i512 = makeIcon(512), i180 = makeIcon(180);
+  $('touchIcon').href = i180; $('favIcon').href = i192;
+  const base = location.href.split('#')[0].split('?')[0];
+  const manifest = {
+    name: 'Ralph’s — Dough Calculator', short_name: 'Ralph’s Dough',
+    start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait',
+    background_color: '#fff4dc', theme_color: '#fff4dc',
+    icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+  };
+  $('manifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+} catch (e) {}
+
+// Service worker: browsers only allow a same-origin script file (not inline/blob),
+// so this registers ./sw.js if you host it alongside this page. The app runs fine without it.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('nativeInstallWrap').style.display = 'block'; });
+if (!isStandalone && !S.hideInstall) { $('installBanner').classList.add('show'); document.body.classList.add('has-install-banner'); }
+$('installHow').onclick = () => $('modal').classList.add('show');
+$('installClose').onclick = () => { S.hideInstall = true; save(); $('installBanner').classList.remove('show'); document.body.classList.remove('has-install-banner'); };
+$('modalClose').onclick = () => $('modal').classList.remove('show');
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('show'); };
+$('nativeInstall').onclick = async () => {
+  if (!deferredPrompt) return; deferredPrompt.prompt();
+  await deferredPrompt.userChoice; deferredPrompt = null; $('nativeInstallWrap').style.display = 'none'; $('modal').classList.remove('show');
+};
+
+// ---------- Init ----------
+if (S.wake) requestWake(); else updateWake();
+render();
+</script>
+</body>
+</html>
